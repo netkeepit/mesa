@@ -1693,7 +1693,7 @@ PVR_PER_ARCH(g5p_job_init)(struct pvr_cmd_buffer *cmd_buffer, struct pvr_sub_cmd
        * refused and the frame never drawn. */
       /* one twiddled R8 target: Apple's R8 load program (a8-passcap r8_load), the same three uploads. A linear R8
        * target and RG8 are not captured. */
-      const bool r8 = f == VK_FORMAT_R8_UNORM && g->a8_narrow_halves == 1 && a8_load_twiddled && g5p_usc_g4p_r8_load;
+      const bool r8 = f == VK_FORMAT_R8_UNORM && g->a8_narrow_halves == 1 && g5p_usc_g4p_r8_load;
       const bool rgba8 = f == VK_FORMAT_B8G8R8A8_UNORM || f == VK_FORMAT_B8G8R8A8_SRGB ||
                          f == VK_FORMAT_R8G8B8A8_UNORM || f == VK_FORMAT_R8G8B8A8_SRGB ||
                          f == VK_FORMAT_A8B8G8R8_SRGB_PACK32;

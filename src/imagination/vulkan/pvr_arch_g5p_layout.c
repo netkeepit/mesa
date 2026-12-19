@@ -86,8 +86,21 @@ g5p_surface_init(struct pvr_device *device, const struct pvr_transfer_cmd_surfac
 
       if (addr < vma->dev_addr.addr || addr >= vma->dev_addr.addr + vma->size)
          continue;
-      if (!vma->bo->map && device->ws->ops->buffer_map(vma->bo, NULL) != VK_SUCCESS)
-         break;
+      if (!vma->bo->map) {
+         VkResult map_result =
+            device->ws->ops->buffer_map(vma->bo, NULL);
+
+         if (map_result != VK_SUCCESS) {
+            simple_mtx_unlock(&device->g9p_vmas.lock);
+            return G5P_WHY(
+               "BO_MAP_FAILED addr=%#" PRIx64
+               " imported=%d shared=%d result=%d",
+               addr,
+               vma->bo->is_imported,
+               vma->bo->is_shared,
+               map_result);
+         }
+      }
       out->base = (uint8_t *)vma->bo->map + vma->bo_offset + (addr - vma->dev_addr.addr);
       out->available = vma->bo->size - vma->bo_offset - (addr - vma->dev_addr.addr);
       break;
@@ -108,7 +121,7 @@ g5p_surface_init(struct pvr_device *device, const struct pvr_transfer_cmd_surfac
    out->aspects = s->g5p_aspect;
    out->image_offset = s->g5p_image ? s->dev_addr.addr - pvr_image_addr_peek(s->g5p_image).addr - pvr_single_plane_const(s->g5p_image)->offset : 0;
    if (!out->base)
-      return G5P_WHY("no CPU mapping of a tracked memory binding covers %#" PRIx64, s->dev_addr.addr);
+      return G5P_WHY("VMA_NOT_FOUND addr=%#" PRIx64, s->dev_addr.addr);
    return true;
 }
 
