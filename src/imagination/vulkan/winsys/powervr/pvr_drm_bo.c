@@ -474,6 +474,29 @@ VkResult pvr_drm_winsys_buffer_map(struct pvr_winsys_bo *bo, void *addr)
                      drm_ws->base.render_fd,
                      offset,
                      &map);
+   if (result != VK_SUCCESS &&
+       bo->is_imported && addr == NULL) {
+      int dma_fd = -1;
+
+      result = pvr_drm_winsys_buffer_get_fd(
+         bo, &dma_fd);
+
+      if (result == VK_SUCCESS) {
+         result = pvr_mmap(NULL,
+                           bo->size,
+                           PROT_READ | PROT_WRITE,
+                           MAP_SHARED,
+                           dma_fd,
+                           0,
+                           &map);
+         close(dma_fd);
+
+         if (result == VK_SUCCESS)
+            fprintf(stderr,
+                    "PVR: imported DMA-BUF mmap fallback OK\n");
+      }
+   }
+
    if (result != VK_SUCCESS)
       goto err_out;
 
